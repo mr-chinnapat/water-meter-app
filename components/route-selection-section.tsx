@@ -80,10 +80,10 @@ export default function RouteSelectionSection({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-base md:text-lg font-medium">เลือกเส้นทางที่ต้องการแสดงผล</h3>
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          onClick={fetchRoutes} 
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={fetchRoutes}
           disabled={loading}
           className="h-8 w-8 p-0"
           title="รีเฟรช"
@@ -127,7 +127,7 @@ export default function RouteSelectionSection({
           )}
 
           <div className="text-xs text-gray-600">
-            พบ {routes.length} เส้นทาง รวม {routes.reduce((total, route) => total + route.count, 0)} จุดอ่าน
+            พบ {routes.length} เส้นทาง รวม {routes.reduce((total, route) => total + Number(route.count), 0)} จุดอ่าน
           </div>
         </div>
       ) : (

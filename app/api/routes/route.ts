@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     // ใช้ branch_id โดยตรงแทนการ lookup branch_code
     const routesResult = await query(
       `SELECT mtrrdroute, COUNT(*) as count
-       FROM pwamapview.routes 
+       FROM pwamapview.routes
        WHERE branch_id = $1
        AND mtrrdroute IS NOT NULL
        AND mtrrdroute != ''
@@ -22,7 +22,12 @@ export async function GET(request: NextRequest) {
       [branchId]
     )
 
-    return NextResponse.json(routesResult.rows)
+    // PostgreSQL COUNT(*) returns bigint as string → cast to number
+    const routes = routesResult.rows.map(row => ({
+      ...row,
+      count: Number(row.count)
+    }))
+    return NextResponse.json(routes)
   } catch (error) {
     console.error("Error fetching routes:", error)
     return NextResponse.json({ error: "Failed to fetch routes" }, { status: 500 })
