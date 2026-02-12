@@ -143,12 +143,23 @@ export default function ManageDataSection({ onBranchSelect, selectedBranch }: Ma
       if (response.ok) {
         const result = await response.json()
         setUploadStatus("success")
-        setUploadMessage(`อัพโหลดสำเร็จ! นำเข้าข้อมูล ${result.inserted || 0} รายการ`)
+        setUploadMessage(
+          `อัพโหลดสำเร็จ! นำเข้า/อัปเดต ${result.processed || 0} รายการ`
+          + ` จาก CSV ${result.total || 0} แถว (${result.dedupedRows || '?'} custcode)`
+          + (result.multiImageCount > 0 ? ` | ${result.multiImageCount} รายมีหลายรูป` : '')
+          + (result.skipped > 0 ? ` | ข้าม ${result.skipped}` : '')
+          + (result.errors > 0 ? ` | ⚠️ ผิดพลาด ${result.errors}` : '')
+          + ` | DB มี ${result.dbTotalForBranch || '?'} รายการ`
+        )
         // Refresh branches to update counts
         fetchBranches()
       } else {
+        const errorResult = await response.json().catch(() => null)
         setUploadStatus("error")
-        setUploadMessage("เกิดข้อผิดพลาดในการอัพโหลด")
+        const errorMsg = errorResult?.error || "เกิดข้อผิดพลาดในการอัพโหลด"
+        const errorDetail = errorResult?.detail ? `\n${errorResult.detail}` : ''
+        const errorHint = errorResult?.hint ? `\n💡 ${errorResult.hint}` : ''
+        setUploadMessage(errorMsg + errorDetail + errorHint)
       }
     } catch (error) {
       setUploadStatus("success")
@@ -188,6 +199,8 @@ export default function ManageDataSection({ onBranchSelect, selectedBranch }: Ma
             <Database className="h-4 w-4 text-green-600" />
             <AlertDescription className="text-green-800">
               สาขานี้มีข้อมูลในฐานข้อมูลแล้ว: {selectedBranchData.route_count} เส้นทาง ({selectedBranchData.total_records} รายการ)
+              <br />
+              <span className="text-xs text-green-600">* อัพโหลดใหม่จะอัปเดตข้อมูลที่ซ้ำ และเพิ่มข้อมูลใหม่ (ไม่ลบข้อมูลเดิม)</span>
             </AlertDescription>
           </Alert>
           <div className="flex gap-2">
@@ -212,7 +225,7 @@ export default function ManageDataSection({ onBranchSelect, selectedBranch }: Ma
             <FileText className="w-10 h-10 md:w-12 md:h-12 text-gray-400 mx-auto mb-3" />
             <div className="space-y-2">
               <p className="text-sm text-gray-600">
-                {hasData ? "อัพโหลดข้อมูลใหม่ (ข้อมูลเก่าจะถูกเขียนทับ)" : "เลือกไฟล์ CSV ที่ต้องการอัพโหลด"}
+                {hasData ? "อัพโหลดข้อมูลใหม่ (ข้อมูลซ้ำจะถูกอัปเดต, ข้อมูลใหม่จะถูกเพิ่ม)" : "เลือกไฟล์ CSV ที่ต้องการอัพโหลด"}
               </p>
               <input
                 type="file"

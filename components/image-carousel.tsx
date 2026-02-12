@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
@@ -14,6 +14,13 @@ interface ImageCarouselProps {
 
 export default function ImageCarousel({ images, isOpen, onClose }: ImageCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
+
+  // ✅ Reset index เมื่อเปิด dialog ใหม่ หรือเมื่อชุดรูปเปลี่ยน
+  useEffect(() => {
+    if (isOpen) {
+      setCurrentIndex(0)
+    }
+  }, [isOpen, images])
 
   const nextImage = () => {
     setCurrentIndex((prev) => (prev + 1) % images.length)
@@ -29,13 +36,16 @@ export default function ImageCarousel({ images, isOpen, onClose }: ImageCarousel
 
   if (!images.length) return null
 
+  // ✅ Safety: ป้องกัน index เกินจำนวนรูป
+  const safeIndex = Math.min(currentIndex, images.length - 1)
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl w-full h-[90vh] p-0">
         <VisuallyHidden>
           <DialogTitle>รูปภาพมาตรน้ำ</DialogTitle>
         </VisuallyHidden>
-        
+
         <div className="relative w-full h-full bg-black rounded-lg overflow-hidden">
           {/* Close Button */}
           <Button
@@ -49,14 +59,14 @@ export default function ImageCarousel({ images, isOpen, onClose }: ImageCarousel
 
           {/* Image Counter */}
           <div className="absolute top-4 left-4 z-10 bg-black/50 text-white px-3 py-1 rounded-full text-sm">
-            {currentIndex + 1} / {images.length}
+            {safeIndex + 1} / {images.length}
           </div>
 
           {/* Main Image */}
           <div className="relative w-full h-full flex items-center justify-center">
             <img
-              src={images[currentIndex] || "/placeholder.svg?height=400&width=400"}
-              alt={`รูปที่ ${currentIndex + 1}`}
+              src={images[safeIndex] || "/placeholder.svg?height=400&width=400"}
+              alt={`รูปที่ ${safeIndex + 1}`}
               className="max-w-full max-h-full object-contain"
               onError={(e) => {
                 const target = e.target as HTMLImageElement
